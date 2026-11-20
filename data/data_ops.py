@@ -18,6 +18,7 @@ ROOT = os.path.dirname(currentdir)
 sys.path.insert(0, ROOT)
 
 import lsdb
+from nested_pandas import NestedFrame
 import numpy as np
 import pickle
 
@@ -46,7 +47,7 @@ def save_data_full(data, name):
     except:
         print(f"I/O calls failed for {name} full saving.")
 
-def load_data(path):
+def load_data(path) -> NestedFrame:
     """
     Return the object stored in the file with the corresponding path.
     If the file does not exist, return None.
