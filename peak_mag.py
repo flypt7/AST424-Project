@@ -1,3 +1,13 @@
+"""
+AST424 PROJECT - PEAK MAGNITUDE ALGORITHM
+
+This script contains the method for lightcurve peak magnitude
+calculations.
+The entirety of this code was developed by Adam with AI use for 
+plotting as a Python notebook, converted manually to a Python 
+script by Luna. 
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 from misc.filters import *
