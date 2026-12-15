@@ -15,13 +15,14 @@ from astropy.table import Table
 import pandas as pd
 import sncosmo
 
-from processing.clean_lc import main as clean_lc 
+from processing.clean_lc import clean_lc 
 from ..misc.filters import *
 
 
 def fill_table(table, data):
     """
-    TODO: write this
+    Fill out astropy table from Pandas DataFrame. Helper for salt2_params, as sncosmo.fit_lc
+    requires data be supplied in an astropy table.
     """
     table["time"] = data["time"]
     table["band"] = f"lsst" + data["band"]
@@ -45,7 +46,7 @@ def fill_df(df, data):
     df.insert(df.shape[1], "x0", data_x0)
 
 
-def salt2_params():
+def salt2_params(ia_data, iax_data):
     """
     Main function. Returns a Pandas DataFrame 2uple of object_id,
     chisq (from SNCOSMO), and SALT2 x0 for SNIa and SNIax separately.
@@ -53,7 +54,7 @@ def salt2_params():
     noticeably different properties of SALT2 parameters between SNIa
     and SNIax, which is why they are selected for the return 2uple.
     """
-    cleans = clean_lc(4000)
+    cleans = clean_lc(ia_data, iax_data)
 
     chi2 = (ia_chi2, iax_chi2) = (dict(), dict())
 
@@ -91,4 +92,14 @@ def salt2_params():
 
 
 if __name__ == "__main__":
-    salt2_params()
+
+    import pickle
+    with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
+        ia_data = pickle.load(f)
+    with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:
+        iax_data = pickle.load(f)
+
+    ia_salt2, iax_salt2 = salt2_params(ia_data, iax_data)
+
+    print(ia_salt2)
+    print(iax_salt2)

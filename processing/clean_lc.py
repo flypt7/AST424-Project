@@ -23,7 +23,7 @@ from scipy.optimize import curve_fit
 from data.data_ops import load_data
 from misc.filters import *
 
-def clean_lightcurve(lc, band=None):
+def lc_filter(lc, band=None):
     """
     Cleaned up lightcurve data from lc in the specified band in-place.
     Cleaning up involves the removal of any non-existent and infinite values,
@@ -61,7 +61,7 @@ def centroid(peak, around, mags):
     return val/value_sum
 
 
-def main(spl_ct):
+def clean_lc(ia_data, iax_data):
     """
     Main function. Uses all other functions to turn NestedFrame lightcurve data
     into two dictionaries of object_id: (lightcurve, redshift) pairs in a tuple.
@@ -70,27 +70,20 @@ def main(spl_ct):
     Returns the dictionaries on success, None with an error message on failure.
     """
     try:
-        # load lightcurve data
-        ia = load_data(f"{ROOT}/data/Ia_z0.2_s0_{spl_ct}.pkl")
-        print(f"SNe-Ia dataset loaded with {spl_ct} samples.")
-
-        iax = load_data(f"{ROOT}/data/Iax_z0.2_s0_{spl_ct}.pkl")
-        print(f"SNe-Iax dataset loaded with {spl_ct} samples.")
-
         # initialize dicts for SNe-Ia and SNe-Iax (obj_id: lightcurve)
         clean_ia, clean_iax = dict(), dict()
 
         # remove garbage data, order lightcurve in time, redshift-correct time values
         print("Cleaning up data...")
 
-        for row in ia.iterrows():
-            clean = clean_lightcurve(row[1]["lightcurve"], band=None)
+        for row in ia_data.iterrows():
+            clean = lc_filter(row[1]["lightcurve"], band=None)
             if clean is not None:
                 clean_ia[row[1]["object_id"]] = (clean, row[1]["redshift"])
         print(f"SNe-Ia lightcurves cleaned up. {len(clean_ia)} SNe-Ia returned data.")
 
-        for row in iax.iterrows():
-            clean = clean_lightcurve(row[1]["lightcurve"], band=None)
+        for row in iax_data.iterrows():
+            clean = lc_filter(row[1]["lightcurve"], band=None)
             if clean is not None:
                 clean_iax[row[1]["object_id"]] = (clean, row[1]["redshift"])
         print(f"SNe-Iax lightcurves cleaned up. {len(clean_iax)} SNe-Iax returned data.")
@@ -111,4 +104,11 @@ def main(spl_ct):
 #   6. boom, send back the full thing               some data storage, done in main function
 
 if __name__ == "__main__":
-    main(8000)
+    # load lightcurve data
+    ia_data = load_data(f"{ROOT}/data/Ia_z0.2_s0_4000.pkl")
+    print(f"SNe-Ia dataset loaded with 4000 samples.")
+
+    iax_data = load_data(f"{ROOT}/data/Iax_z0.2_s0_4000.pkl")
+    print(f"SNe-Iax dataset loaded with 4000 samples.")
+
+    clean_ia, clean_iax = clean_lc(ia_data, iax_data)
