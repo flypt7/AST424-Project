@@ -86,13 +86,13 @@ def main(spl_ct):
         for row in ia.iterrows():
             clean = clean_lightcurve(row[1]["lightcurve"], band=None)
             if clean is not None:
-                clean_ia[row[0]] = (clean, row[1]["redshift"])
+                clean_ia[row[1]["object_id"]] = (clean, row[1]["redshift"])
         print(f"SNe-Ia lightcurves cleaned up. {len(clean_ia)} SNe-Ia returned data.")
 
         for row in iax.iterrows():
             clean = clean_lightcurve(row[1]["lightcurve"], band=None)
             if clean is not None:
-                clean_iax[row[0]] = (clean, row[1]["redshift"])
+                clean_iax[row[1]["object_id"]] = (clean, row[1]["redshift"])
         print(f"SNe-Iax lightcurves cleaned up. {len(clean_iax)} SNe-Iax returned data.")
 
         return (clean_ia, clean_iax)
