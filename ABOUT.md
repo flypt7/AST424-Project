@@ -38,4 +38,4 @@ We define rise time as the amount of time between the start of the explosion and
 Decline rate is also expected to be a difference between the two classes, with up to 0.6mag difference in the Δm15 of SNIa and SNIax and SNIax generally having the larger decline rate ([S. W. Jha](https://doi.org/10.1007/978-3-319-21846-5_42) [2017](https://doi.org/10.1007/978-3-319-21846-5_42)). 
 
 ## The code for all of this
-All in this repo! Steps to run everything is in `README.md` :)
+All in this repo! Steps to run everything is in [the README](README.md) :)

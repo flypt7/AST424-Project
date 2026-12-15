@@ -4,18 +4,16 @@ AST424H1, Oct. 2026 - Dec. 2026, Adam Cruz, Luna Sarrazin, Yibo Zhang.
 
 ## How-to
 
+### 0. About this project
+
+This README focuses on getting the code running. Check [the ABOUT](ABOUT.md) for info on what this project is all about!
+
 ### 1. Installing dependencies
 
-Hopefully at some point all dependencies will be beautifully written in `deps.sh` if that's useful, but for now here's a list of the `pip` prompts to get everything you need.
+Here's a (slightly long) `pip` prompt to get every library you need. We require that specific version of `numpy` for compatibility reasons with `lsdb`.
 
 ```
-pip install -q lsdb huggingface_hub
-pip install numpy==2.0.0
-pip install scipy
-pip install matplotlib
-pip install nested-pandas
-pip install astropy
-pip install sncosmo
+pip install -q lsdb huggingface_hub numpy==2.0.0 scipy pandas matplotlib nested-pandas statsmodels astropy sncosmo
 ```
 
 ### 2. Getting data
@@ -26,4 +24,4 @@ To save data locally, run `data/data_ops.py` (I promise this will have a better 
 The data is then saved in the `data` directory in separate files (with hopefully all needed info about the sample in the title), and you're all set!
 
 ### 3. Running the scripts
-The scripts are almost ready to run as-is. You simply need to set the right path to the `.pkl` files. The scripts should then run just fine.
+The scripts are almost ready to run as-is. You simply need to set the right path to the `.pkl` files in each of the scripts you would like to run (these are pretty much always in an `open` statement). The scripts should then run just fine.
