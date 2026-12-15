@@ -215,6 +215,7 @@ def decline_rate(data_Ia, data_Iax):
 
 
 if __name__ == "__main__":
+
     import pickle
     with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
         ia_data = pickle.load(f)
