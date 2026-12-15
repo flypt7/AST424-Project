@@ -31,3 +31,9 @@ MAX_DAYS = 40
 
 # How far back to search for a preceding minimum
 MINIMUM_WINDOW = 15
+
+##########
+# DECLINE RATE
+##########
+
+MIN_PEAK_SNR = 5
