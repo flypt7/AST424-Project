@@ -9,19 +9,14 @@ to estimate the rise time of each object.
 The "rise time" of a supernova lightcurve is defined as the time between 
 the supernova's first changes in flux to its peak flux. Both are determined
 using SALT2 fitting through the sncosmo library.
-
-This file also plots a histogram of rise times of SNe-Ia and SNe-Iax rise time
-for those with less than 10% fractional uncertainty (this is subject to change
-as the code gets developed).
 """
 
 from astropy.table import Table
-import numpy as np
+import pandas as pd
 import sncosmo
 
 from clean_lc import main as clean_lc 
 from misc.filters import *
-import matplotlib.pyplot as plt
 
 
 def fill_table(table, data):
@@ -36,11 +31,29 @@ def fill_table(table, data):
     table["zpsys"] = "ab"    # idem.
 
 
-def main():
+def fill_df(df, data):
     """
-    TODO: write this
+    Fill df with data in place. Helper to the main function to return 
+    chisq and x0 parameters per object ID.
     """
-    cleans = clean_lc()
+    data_ids = [sn for sn in data if data[sn][2] < 0.002] # reasonable upper bound for x0 data
+    data_chisq = [data[sn][0] for sn in data if data[sn][2] < 0.002]
+    data_x0 = [data[sn][2] for sn in data if data[sn][2] < 0.002] 
+
+    df.insert(df.shape[1], "object_id", data_ids)
+    df.insert(df.shape[1], "chisq", data_chisq)
+    df.insert(df.shape[1], "x0", data_x0)
+
+
+def salt2_params():
+    """
+    Main function. Returns a Pandas DataFrame 2uple of object_id,
+    chisq (from SNCOSMO), and SALT2 x0 for SNIa and SNIax separately.
+    The chi squared value and the x0 parameter were found as the most
+    noticeably different properties of SALT2 parameters between SNIa
+    and SNIax, which is why they are selected for the return 2uple.
+    """
+    cleans = clean_lc(4000)
 
     chi2 = (ia_chi2, iax_chi2) = (dict(), dict())
 
@@ -63,40 +76,19 @@ def main():
 
                 flat_result = sncosmo.flatten_result(result)
 
-                if 0 < flat_result["chisq"] < 400:
-                    chi2[i][sn] = [flat_result["chisq"], flat_result["c"], flat_result["x0"], flat_result["x1"]]
+                if 0 < flat_result["chisq"] < 400 and flat_result["x0"] > 0:
+                    chi2[i][sn] = [flat_result["chisq"], flat_result["c"], flat_result["x0"], flat_result["x1"], flat_result["x0_x0_cov"] ** 0.5, flat_result["c_c_cov"] ** 0.5]
 
         i += 1
 
-    params = ["chisq", "c", "x0", "x1"]
-    param_ticks = [5, 0.05, 0.001, 0.2]
+    # shape dicts into Pandas DataFrames
+    ia_df, iax_df = pd.DataFrame(), pd.DataFrame()
 
-    fig, axs = plt.subplots(len(params), 1)
-    plt.subplots_adjust(top=5, bottom=0.1, left=0.1, right=0.9, hspace=0.4)
+    fill_df(ia_df, ia_chi2)
+    fill_df(iax_df, iax_chi2)
 
-    plt.title(f"SALT2 Properties [\chi^2 < 50]")
-
-    for i in range(len(params)):
-        lo = np.round(np.min([ia_chi2[sn][i] for sn in ia_chi2]), 1) - 0.5
-        hi = np.round(np.max([ia_chi2[sn][i] for sn in ia_chi2]), 1) + 0.5
-        
-        if params[i] == "x0":
-            lo += 0.4
-            hi -= 0.4
-
-        axs[i].hist([ia_chi2[sn][i] for sn in ia_chi2], bins=np.arange(lo, hi, param_ticks[i]), color="#785EF0", label=f"SNe-Ia ({len(ia_chi2)} objects)", alpha=0.5)
-        axs[i].hist([iax_chi2[sn][i] for sn in iax_chi2], bins=np.arange(lo, hi, param_ticks[i]), color="#FE6100", label=f"SNe-Iax ({len(iax_chi2)} objects)", alpha=0.5)
-        
-        if i == 0:
-            axs[i].legend(loc="upper right", fontsize=16)
-        
-        axs[i].set_title(params[i].capitalize(), fontsize=22)
-        axs[i].set_ylabel("Count", fontsize=18)
-        axs[i].set_xlabel(params[i].capitalize(), fontsize=18)
-        axs[i].tick_params(labelsize=16)
-
-    plt.savefig("salt2_params2.png")
+    return ia_df, iax_df
 
 
 if __name__ == "__main__":
-    main()
+    salt2_params()

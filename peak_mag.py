@@ -9,6 +9,7 @@ script by Luna.
 """
 
 import numpy as np
+import pandas as pd
 import matplotlib.pyplot as plt
 from misc.filters import *
 from astropy.cosmology import Planck18
@@ -90,15 +91,30 @@ def peak_mag(ia_data, iax_data):
     iax_mu = 5 * np.log10(iax_dist / 10)
 
     # absolute magnitude calc
-    M_ia = ia_data["m_z"] - ia_mu
-    M_iax = iax_data["m_z"] - iax_mu
+    ia_data.insert(ia_data.shape[1], "abs_mag", ia_data["m_z"] - ia_mu)
+    iax_data.insert(iax_data.shape[1], "abs_mag", iax_data["m_z"] - iax_mu)
 
-    # showing everything
-    print("TYPE Ia")
-    print(M_ia.describe())
+    # get table of object id, type, and absolute mag
+    ia_results = ia_data.filter(["object_id", "obj_type", "abs_mag"]).copy()
+    iax_results = iax_data.filter(["object_id", "obj_type", "abs_mag"]).copy()
 
-    print("\nTYPE Iax")
-    print(M_iax.describe())
+    # filter out NaN absolute mags
+    ia_results.filter(cond=np.isfinite(ia_data["abs_mag"]))
+    iax_results.filter(cond=np.isfinite(iax_data["abs_mag"]))
+
+    print(ia_results)
+    print(iax_results)
 
     # removing nan magnitude values
-    return (M_ia.dropna(), M_iax.dropna())
+    return (ia_results.dropna(), iax_results.dropna())
+
+
+if __name__ == "__main__":
+
+    import pickle
+    with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
+        ia_data = pickle.load(f)
+    with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:
+        iax_data = pickle.load(f)
+    
+    peak_mag(ia_data, iax_data)
