@@ -10,8 +10,9 @@ script by Luna.
 
 import numpy as np
 import pandas as pd
-from ..misc.filters import *
 from astropy.cosmology import Planck18
+
+from filters import *
 
 # cosmological model for distance modulus
 COSMO = Planck18
@@ -111,6 +112,7 @@ def peak_mag(ia_data, iax_data):
 if __name__ == "__main__":
 
     import pickle
+
     with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
         ia_data = pickle.load(f)
     with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:

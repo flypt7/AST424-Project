@@ -7,7 +7,8 @@ import pickle
 import pandas as pd
 from IPython.display import display
 
-from ..misc.filters import *
+from filters import *
+
 
 ##########
 # LIGHTCURVE CLEANING
@@ -177,7 +178,7 @@ def decline_rate(data_Ia, data_Iax):
     print(f"Iax passing z-band coverage: {len(iax_z_covered)} / {len(iax_sample)}")
 
     z_nearest = pd.DataFrame([
-        {"object_id": obj["object_id"], "type": obj["obj_type"],
+        {"object_id": obj["object_id"], "obj_type": obj["obj_type"],
         **nearest_z_observation(obj)}
         for sample in (data_Ia, data_Iax)
         for _, obj in sample.iterrows()
@@ -186,14 +187,14 @@ def decline_rate(data_Ia, data_Iax):
     z_points = z_nearest.loc[z_nearest["status"] == "measured"].copy()
 
     near15_z = z_points.loc[z_points["day_after_peak"].between(13, 17)].copy()
-    assert not near15_z.duplicated(["type", "object_id"]).any()
+    assert not near15_z.duplicated(["obj_type", "object_id"]).any()
 
 
     # measure the quarter time
     rows = []
     for sn_type, data in [("SNIa", data_Ia), ("SNIax", data_Iax)]:
         for _, obj in data.iterrows():
-            rows.append({"type": sn_type, "object_id": obj["object_id"],
+            rows.append({"obj_type": sn_type, "object_id": obj["object_id"],
                         **measure_quarter_time(obj)})
 
     quarter = pd.DataFrame(rows)
@@ -204,11 +205,11 @@ def decline_rate(data_Ia, data_Iax):
     ).copy()
 
     ia = measured.loc[
-        measured["type"] == "SNIa", ["object_id", "t25_days"]
+        measured["obj_type"] == "SNIa", ["object_id", "t25_days"]
     ].dropna().copy()
 
     iax = measured.loc[
-        measured["type"] == "SNIax", ["object_id", "t25_days"]
+        measured["obj_type"] == "SNIax", ["object_id", "t25_days"]
     ].dropna().copy()
 
     return ia, iax
@@ -217,6 +218,7 @@ def decline_rate(data_Ia, data_Iax):
 if __name__ == "__main__":
 
     import pickle
+
     with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
         ia_data = pickle.load(f)
     with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:

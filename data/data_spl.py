@@ -24,7 +24,7 @@ import numpy as np
 import pickle as pkl
 
 from data_ops import save_data
-from misc.filters import *
+from processing.filters import *
 
 
 SPL_SIZES = [1000, 2000, 4000, 8000]

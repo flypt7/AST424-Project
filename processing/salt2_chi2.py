@@ -15,8 +15,8 @@ from astropy.table import Table
 import pandas as pd
 import sncosmo
 
-from processing.clean_lc import clean_lc 
-from ..misc.filters import *
+from filters import *
+from clean_lc import clean_lc 
 
 
 def fill_table(table, data):
@@ -94,6 +94,7 @@ def salt2_params(ia_data, iax_data):
 if __name__ == "__main__":
 
     import pickle
+
     with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
         ia_data = pickle.load(f)
     with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:

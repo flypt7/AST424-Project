@@ -16,7 +16,7 @@ from scipy.interpolate import UnivariateSpline
 from scipy.signal import find_peaks
 from IPython.display import display
 
-from ..misc.filters import *
+from filters import *
 
 
 ##########
@@ -206,7 +206,7 @@ def detect_secondary_peaks(obj, band=None):
 
     return {
         "object_id": obj["object_id"],
-        "type": obj["obj_type"],
+        "obj_type": obj["obj_type"],
         "redshift": z,
         "band": band,
         "primary_time": peak_time,
@@ -420,7 +420,7 @@ def second_peak(ia_data, iax_data):
 
     rows, events = [], []
     for i, (oid, obj) in enumerate(objects.iterrows(), start=1):
-        key = {"object_id": oid, "type": obj["obj_type"]}
+        key = {"object_id": oid, "obj_type": obj["obj_type"]}
         ok = coverage_passes(obj)
         obs, quad, status = np.nan, np.nan, "coverage_failed"
         if ok:
@@ -439,9 +439,21 @@ def second_peak(ia_data, iax_data):
             print(f"{i}/{len(objects)}")
     
     results = pd.DataFrame(rows)
-    details = pd.DataFrame(events) if events else pd.DataFrame(columns=["object_id","type","method","accepted","reason"])
+    details = pd.DataFrame(events) if events else pd.DataFrame(columns=["object_id","obj_type","method","accepted","reason"])
     results = results.dropna(subset=["spline_detected"]).astype(dtype= {"object_id":"str",
-                                                                "type":"str","spline_detected":"int64"})
+                                                                "obj_type":"str","spline_detected":"int64"})
 
-    return (results.filter(cond=results["type"] == "SNIa"), 
-            results.filter(cond=results["type"] == "SNIax"))
+    return (results.filter(cond=results["obj_type"] == "SNIa"), 
+            results.filter(cond=results["obj_type"] == "SNIax"))
+
+
+if __name__ == "__main__":
+    
+    import pickle
+
+    with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
+        ia_data = pickle.load(f)
+    with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:
+        iax_data = pickle.load(f)
+    
+    second_peak(ia_data, iax_data)

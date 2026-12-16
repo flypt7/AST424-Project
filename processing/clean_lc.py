@@ -20,8 +20,8 @@ import numpy as np
 from scipy.stats import norm
 from scipy.optimize import curve_fit
 
-from data.data_ops import load_data
-from misc.filters import *
+from filters import *
+
 
 def lc_filter(lc, band=None):
     """
@@ -104,11 +104,15 @@ def clean_lc(ia_data, iax_data):
 #   6. boom, send back the full thing               some data storage, done in main function
 
 if __name__ == "__main__":
-    # load lightcurve data
-    ia_data = load_data(f"{ROOT}/data/Ia_z0.2_s0_4000.pkl")
+
+    import pickle as pkl
+
+    with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
+        ia_data = pkl.load(f)
     print(f"SNe-Ia dataset loaded with 4000 samples.")
 
-    iax_data = load_data(f"{ROOT}/data/Iax_z0.2_s0_4000.pkl")
+    with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:
+        iax_data = pkl.load(f)
     print(f"SNe-Iax dataset loaded with 4000 samples.")
 
     clean_ia, clean_iax = clean_lc(ia_data, iax_data)
