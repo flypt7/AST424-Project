@@ -22,9 +22,20 @@ between SNIa and SNIax, and is left purely for legacy and personal testing
 purposes.
 """
 
+import os
+import sys
+import inspect
+
+PWD = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
+
+ROOT = os.path.abspath(os.path.join(PWD, os.pardir))
+sys.path.insert(0, ROOT)
+
 import numpy as np
+import matplotlib.pyplot as plt
 import pandas as pd
 import pickle as pkl
+from sklearn.metrics import ConfusionMatrixDisplay
 from sklearn.gaussian_process.kernels import RBF
 from sklearn.ensemble import HistGradientBoostingClassifier as HGBC
 
@@ -173,7 +184,7 @@ def main(ia_path, iax_path, train_frac):
 if __name__ == "__main__":
 
     # NOTE: change this according to however many classifier tests to run
-    num_tests = 10
+    num_tests = 1
 
     ia_rates, iax_rates, ia_avg_probs, iax_avg_probs = [], [], [], []
 
@@ -207,3 +218,15 @@ if __name__ == "__main__":
 
     print("Average prediction probabilities:")
     print("SNIa:\t", f"{ia_avg_avg:.4f} ± {ia_avg_err:.4f}", "\nSNIax:\t", f"{iax_avg_avg:.4f} ± {iax_avg_err:.4f}\n")
+
+    # confusion matrix plotting
+    cmatrix = np.ndarray((2, 2))
+    cmatrix[0][0], cmatrix[0][1] = ia_avg_rate, 1 - ia_avg_rate
+    cmatrix[1][0], cmatrix[1][1] = iax_avg_rate, 1 - iax_avg_rate
+
+    labels = ["SNIa", "SNIax"]
+
+    cmatrix_display = ConfusionMatrixDisplay(confusion_matrix=cmatrix, display_labels=labels)
+    cmatrix_display.plot()
+
+    plt.savefig(f"{ROOT}/output/ml/ml_results-{num_tests}run.png")
