@@ -184,7 +184,7 @@ def main(ia_path, iax_path, train_frac):
 if __name__ == "__main__":
 
     # NOTE: change this according to however many classifier tests to run
-    num_tests = 1
+    num_tests = 5
 
     ia_rates, iax_rates, ia_avg_probs, iax_avg_probs = [], [], [], []
 
@@ -192,7 +192,7 @@ if __name__ == "__main__":
     for i in range(num_tests):
         print(f"------------------------\n         RUN {i+1}\n------------------------")
         
-        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob = main("data/Ia_z0.2_s0_1000.pkl", "data/Iax_z0.2_s0_1000.pkl", 0.8)
+        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob = main("data/Ia_z0.2_s0_4000.pkl", "data/Iax_z0.2_s0_4000.pkl", 0.8)
 
         ia_rates.append(ia_rate)
         iax_rates.append(iax_rate)
@@ -214,7 +214,7 @@ if __name__ == "__main__":
     print("\n-----FINAL MODEL RESULTS-----\n")
     
     print("Correct classification rate:")
-    print("SNIa:\t", f"{ia_avg_rate:.4f} ± {ia_rate_err:.4f}", "\nSNIax:\t", f"{iax_rate:.4f} ± {iax_rate_err:.4f}\n")
+    print("SNIa:\t", f"{ia_avg_rate:.4f} ± {ia_rate_err:.4f}", "\nSNIax:\t", f"{iax_avg_rate:.4f} ± {iax_rate_err:.4f}\n")
 
     print("Average prediction probabilities:")
     print("SNIa:\t", f"{ia_avg_avg:.4f} ± {ia_avg_err:.4f}", "\nSNIax:\t", f"{iax_avg_avg:.4f} ± {iax_avg_err:.4f}\n")
@@ -222,7 +222,7 @@ if __name__ == "__main__":
     # confusion matrix plotting
     cmatrix = np.ndarray((2, 2))
     cmatrix[0][0], cmatrix[0][1] = ia_avg_rate, 1 - ia_avg_rate
-    cmatrix[1][0], cmatrix[1][1] = iax_avg_rate, 1 - iax_avg_rate
+    cmatrix[1][0], cmatrix[1][1] = 1 - iax_avg_rate, iax_avg_rate
 
     labels = ["SNIa", "SNIax"]
 
