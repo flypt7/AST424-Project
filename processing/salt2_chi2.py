@@ -73,7 +73,8 @@ def salt2_params(ia_data, iax_data):
 
                 # run fit
                 result, fitted_model = sncosmo.fit_lc(ia_table, model,
-                                            ['t0', 'x0', 'x1', 'c'], guess_z=False, minsnr=3)
+                                            ['t0', 'x0', 'x1', 'c'], guess_z=False, minsnr=3, 
+                                            verbose=False, warn=False)
 
                 flat_result = sncosmo.flatten_result(result)
 

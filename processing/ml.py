@@ -59,7 +59,7 @@ def process_match(ia_data, iax_data, join):
     The third object is a Pandas Series of the labels of each object in the
     two dataframes for Sci-Kit training.
     """
-    print("Processing decline rate...")
+    #print("Processing decline rate...")
     #ia_dr, iax_dr = decline_rate(ia_data, iax_data)
     #print(ia_dr.shape, iax_dr.shape)
 
@@ -72,85 +72,104 @@ def process_match(ia_data, iax_data, join):
     print(ia_salt2.shape, iax_salt2.shape)
 
     print("SALT2 parameters fitted. Beginning second peak detection...")
-    #ia_2pk, iax_2pk = second_peak(ia_data, iax_data)
-    #print(ia_2pk.shape, iax_2pk.shape)
+    ia_2pk, iax_2pk = second_peak(ia_data, iax_data)
+    print(ia_2pk.shape, iax_2pk.shape)
 
-    print("Second peak detection complete. All features found.")
+    #print("Second peak detection complete. All features found.")
     print("Beginning feature crossmatching...")
 
-    #ia_crossmatches = ia_dr.merge(ia_pm, how=join, on="object_id").merge(ia_salt2, how=join, on="object_id").merge(ia_2pk, how=join, on="object_id").copy()
-    #iax_crossmatches = iax_dr.merge(iax_pm, how=join, on="object_id").merge(iax_salt2, how=join, on="object_id").merge(iax_2pk, how=join, on="object_id").copy()
+    ia_crossmatches = ia_pm.merge(ia_salt2, how=join, on="object_id")#.merge(ia_2pk, how=join, on="object_id").copy()
+    iax_crossmatches = iax_pm.merge(iax_salt2, how=join, on="object_id")#.merge(iax_2pk, how=join, on="object_id").copy()
 
-    ia_crossmatches = ia_pm.merge(ia_salt2, how=join, on="object_id").copy()
-    iax_crossmatches = iax_pm.merge(iax_salt2, how=join, on="object_id").copy()
+    #ia_crossmatches = ia_pm.merge(ia_salt2, how=join, on="object_id").copy()
+    #iax_crossmatches = iax_pm.merge(iax_salt2, how=join, on="object_id").copy()
 
     labels = pd.concat([ia_crossmatches["obj_type"], iax_crossmatches["obj_type"]]).copy()
 
     ia_crossmatches = ia_crossmatches.drop(columns=["obj_type", "object_id"])
     iax_crossmatches = iax_crossmatches.drop(columns=["obj_type", "object_id"])
 
-    print(ia_crossmatches)
-
     return ia_crossmatches, iax_crossmatches, labels
 
 
-def main(ia_path, iax_path):
+def detection_rate(data, label):
     """
-    Main ML Classifier function. Trains the model on processed PLAsTiCC
-    data and tests it on additional data points not used for training
-    purposes. 
+    Helper to main function. Return the correct detection rate of data as belonging
+    to the category with label.
     """
+    correct = 0
+    ct = 0
 
+    for elem in data:
+        ct += 1
+        if elem == label:
+            correct += 1
+
+    return correct / ct
+
+
+def main(ia_path, iax_path, train_frac):
+    """
+    Main ML Classifier function. Trains nad tests the model on processed PLAsTiCC
+    data at the train-to-test ratio supplied in the arguments with train_frac. 
+    """
+    if not 0 <= train_frac <= 1:
+        print("Invalid train_frac value. Ensure it is between 0 and 1 exclusive.")
+        return
+    
     # load data from sample files (see data/data_spl.py for more info)
     ia_data, iax_data = load_samples(ia_path, iax_path)
+    
+    # keep all data processing to copy of data, to maintain original raw data
+    ia_proc, iax_proc = ia_data.sample(frac=train_frac).copy(), iax_data.sample(frac=train_frac).copy()
 
-    qtest_ia = ia_data.sample(400).copy()
-    qtest_iax = iax_data.sample(400).copy()
+    # 20% test data - exclude processing data from original raw
+    ia_test = ia_data[~ia_data["object_id"].isin(ia_proc["object_id"])].copy()
+    iax_test = iax_data[~iax_data["object_id"].isin(iax_proc["object_id"])].copy()
 
-    # process data and crossmatch into one Pandas DataFrame
-    ia_crossmatches, iax_crossmatches, labels = process_match(ia_data, iax_data, "inner")
-
+    print("\n-----PROCESSING TRAINING DATA-----\n")
+    
+    # process training data and crossmatch into one Pandas DataFrame
+    # we use an inner join to only get training points with all features 
+    ia_crossmatches, iax_crossmatches, labels = process_match(ia_proc, iax_proc, "inner")
     train_data = pd.concat([ia_crossmatches, iax_crossmatches])
+
+    print("\n-----PROCESSING TEST DATA-----\n")
+
+    # process test data features
+    # we use an outer join to get as many testing points as possible 
+    test_ia_crossmatch, test_iax_crossmatch, _ = process_match(ia_test, iax_test, "outer")
+
+    print("\n-----TRAINING & TESTING MODEL-----\n")
+
+    print("Training data count:")
+    print("SNIa:\t", f"{ia_crossmatches.shape[0]} objects", "\nSNIax:\t", f"{iax_crossmatches.shape[0]} objects\n")
 
     # create and train the sklearn model
     hgbc = HGBC().fit(train_data, labels)
+    print(f"Model score: {hgbc.score(train_data, labels)}")
 
-    print(hgbc.score(train_data, labels))
+    print("Testing data count:")
+    print("SNIa:\t", f"{test_ia_crossmatch.shape[0]} objects", "\nSNIax:\t", f"{test_iax_crossmatch.shape[0]} objects\n")
 
-    qtest_ia_crossmatch, qtest_iax_crossmatch, _ = process_match(qtest_ia, qtest_iax, "outer")
+    # classify test data
+    ia_results = hgbc.predict(test_ia_crossmatch)
+    iax_results = hgbc.predict(test_iax_crossmatch)
 
-    ia_results = hgbc.predict(qtest_ia_crossmatch)
-    iax_results = hgbc.predict(qtest_iax_crossmatch)
+    ia_probs = hgbc.predict_proba(test_ia_crossmatch)
+    iax_probs = hgbc.predict_proba(test_iax_crossmatch)
 
-    ia_probs = hgbc.predict_proba(qtest_ia_crossmatch)
-    iax_probs = hgbc.predict_proba(qtest_iax_crossmatch)
+    # detection rate + average correct prediction probability
+    ia_rate, iax_rate = detection_rate(ia_results, "SNIa"), detection_rate(iax_results, "SNIax")
+    ia_avg_prob, iax_avg_prob = np.mean(ia_probs, axis=0)[0], np.mean(iax_probs, axis=0)[1]
 
-    ia_correct, iax_correct = 0, 0
-    ia_ct, iax_ct = 0, 0
+    print("\n-----MODEL RESULTS-----\n")
+    print("Correct classification rate:")
+    print("SNIa:\t", f"{ia_rate:.4f}", "\nSNIax:\t", f"{iax_rate:.4f}\n")
 
-    for elem in ia_results:
-        ia_ct += 1
-        if elem == "SNIa":
-            ia_correct += 1
-
-    for elem in iax_results:
-        iax_ct += 1
-        if elem == "SNIa":
-            iax_correct += 1 
-
-    ia_rate = ia_correct / ia_ct
-    iax_rate = iax_correct / iax_ct
-
-    print(ia_results)
-    print(ia_probs, "\n")
-
-    print(iax_results)
-    print(iax_probs, "\n")
-
-    print(ia_rate, ";", iax_rate)
-
-    return ia_rate, iax_rate
+    print("Average prediction probabilities:")
+    print("SNIa:\t", f"{ia_avg_prob:.4f}", "\nSNIax:\t", f"{iax_avg_prob:.4f}\n")
 
 
 if __name__ == "__main__":
-    main("data/Ia_z0.2_s0_4000.pkl", "data/Iax_z0.2_s0_4000.pkl")
+    main("data/Ia_z0.2_s0_1000.pkl", "data/Iax_z0.2_s0_1000.pkl", 0.8)
