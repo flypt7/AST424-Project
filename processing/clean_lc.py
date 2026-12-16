@@ -44,23 +44,6 @@ def lc_filter(lc, band=None):
         return lc.sort_values("time")
 
 
-def centroid(peak, around, mags):
-    """
-    Return the centroid location of the peak.
-    peak is the location of the peak in the lightcurve data
-    around is the number of lightcurve values to take around peak for the 
-        centroid calculation
-    mags is the lightcurve magnitude data
-    """
-    val = 0
-    value_sum = 0
-    for i in range((peak - around), (peak + around + 1)):
-        val += mags[i] * i
-        value_sum += mags[i]
-    
-    return val/value_sum
-
-
 def clean_lc(ia_data, iax_data):
     """
     Main function. Uses all other functions to turn NestedFrame lightcurve data
@@ -94,14 +77,6 @@ def clean_lc(ia_data, iax_data):
         print("An error occurred. The data was likely not loaded properly.")
         return None
 
-# TODO:
-#   1. redshift correction                          done
-#   2. filter data                                  min number of points before peak?
-#   3. peak centroid location                       implemented, to apply
-#   4. zero location (Gaussian/polyfit)             curve_fit(norm), value threshold
-#                                                           -> do different fits work better for SNIa vs SNIax? check covariance matrix
-#   5. time difference between the two              simple subtraction
-#   6. boom, send back the full thing               some data storage, done in main function
 
 if __name__ == "__main__":
 
