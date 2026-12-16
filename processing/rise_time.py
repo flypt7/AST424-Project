@@ -19,9 +19,10 @@ from astropy.table import Table
 import numpy as np
 import sncosmo
 
-from clean_lc import main as clean_lc 
-from misc.filters import *
 import matplotlib.pyplot as plt
+
+from filters import *
+from clean_lc import clean_lc 
 
 
 def fill_table(table, data):
@@ -36,11 +37,11 @@ def fill_table(table, data):
     table["zpsys"] = "ab"    # idem.
 
 
-def main():
+def rise_time(ia_data, iax_data):
     """
     TODO: write this
     """
-    cleans = clean_lc()
+    cleans = clean_lc(ia_data, iax_data)
 
     rises = (ia_rise, iax_rise) = (dict(), dict())
 
@@ -84,13 +85,23 @@ def main():
 
         i += 1
 
+    return rises
+
+
+if __name__ == "__main__":
+
+    import pickle
+    
+    with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
+        ia_data = pickle.load(f)
+    with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:
+        iax_data = pickle.load(f)
+
+    ia_rise, iax_rise = rise_time(ia_data, iax_data)
+
     fig, ax = plt.subplots(1, 1)
     ax.hist([ia_rise[sn][0] for sn in ia_rise], bins=np.arange(18.5, 20, 0.05), color="#1F1E33", label="SNe-Ia", alpha=0.3)
     ax.hist([iax_rise[sn][0] for sn in iax_rise], bins=np.arange(18.5, 20, 0.05), color="#1AEC55", label="SNe-Iax", alpha=0.3)
     ax.legend(loc="upper right", fontsize=16)
 
     plt.show()
-
-
-if __name__ == "__main__":
-    main()
