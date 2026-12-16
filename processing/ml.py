@@ -71,18 +71,15 @@ def process_match(ia_data, iax_data, join):
     ia_salt2, iax_salt2 = salt2_params(ia_data, iax_data) 
     print(ia_salt2.shape, iax_salt2.shape)
 
-    print("SALT2 parameters fitted. Beginning second peak detection...")
-    ia_2pk, iax_2pk = second_peak(ia_data, iax_data)
-    print(ia_2pk.shape, iax_2pk.shape)
+    #print("SALT2 parameters fitted. Beginning second peak detection...")
+    #ia_2pk, iax_2pk = second_peak(ia_data, iax_data)
+    #print(ia_2pk.shape, iax_2pk.shape)
 
     #print("Second peak detection complete. All features found.")
     print("Beginning feature crossmatching...")
 
-    ia_crossmatches = ia_pm.merge(ia_salt2, how=join, on="object_id")#.merge(ia_2pk, how=join, on="object_id").copy()
-    iax_crossmatches = iax_pm.merge(iax_salt2, how=join, on="object_id")#.merge(iax_2pk, how=join, on="object_id").copy()
-
-    #ia_crossmatches = ia_pm.merge(ia_salt2, how=join, on="object_id").copy()
-    #iax_crossmatches = iax_pm.merge(iax_salt2, how=join, on="object_id").copy()
+    ia_crossmatches = ia_pm.merge(ia_salt2, how=join, on="object_id")#.merge(ia_dr, how=join, on="object_id")#.merge(ia_2pk, how=join, on="object_id").copy()
+    iax_crossmatches = iax_pm.merge(iax_salt2, how=join, on="object_id")#.merge(iax_dr, how=join, on="object_id")#.merge(iax_2pk, how=join, on="object_id").copy()
 
     labels = pd.concat([ia_crossmatches["obj_type"], iax_crossmatches["obj_type"]]).copy()
 
@@ -147,10 +144,10 @@ def main(ia_path, iax_path, train_frac):
 
     # create and train the sklearn model
     hgbc = HGBC().fit(train_data, labels)
-    print(f"Model score: {hgbc.score(train_data, labels)}")
+    print(f"Model score: {hgbc.score(train_data, labels)}\n")
 
     print("Testing data count:")
-    print("SNIa:\t", f"{test_ia_crossmatch.shape[0]} objects", "\nSNIax:\t", f"{test_iax_crossmatch.shape[0]} objects\n")
+    print("SNIa:\t", f"{test_ia_crossmatch.shape[0]} objects", "\nSNIax:\t", f"{test_iax_crossmatch.shape[0]} objects")
 
     # classify test data
     ia_results = hgbc.predict(test_ia_crossmatch)
@@ -170,6 +167,43 @@ def main(ia_path, iax_path, train_frac):
     print("Average prediction probabilities:")
     print("SNIa:\t", f"{ia_avg_prob:.4f}", "\nSNIax:\t", f"{iax_avg_prob:.4f}\n")
 
+    return ia_rate, iax_rate, ia_avg_prob, iax_avg_prob
+
 
 if __name__ == "__main__":
-    main("data/Ia_z0.2_s0_1000.pkl", "data/Iax_z0.2_s0_1000.pkl", 0.8)
+
+    # NOTE: change this according to however many classifier tests to run
+    num_tests = 10
+
+    ia_rates, iax_rates, ia_avg_probs, iax_avg_probs = [], [], [], []
+
+
+    for i in range(num_tests):
+        print(f"------------------------\n         RUN {i+1}\n------------------------")
+        
+        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob = main("data/Ia_z0.2_s0_1000.pkl", "data/Iax_z0.2_s0_1000.pkl", 0.8)
+
+        ia_rates.append(ia_rate)
+        iax_rates.append(iax_rate)
+        ia_avg_probs.append(ia_avg_prob)
+        iax_avg_probs.append(iax_avg_prob)
+
+    print("------------------------\n  AGGREGATE STATISTICS\n------------------------")
+
+    ia_rates, iax_rates = np.array(ia_rates), np.array(iax_rates)
+    ia_avg_probs, iax_avg_probs = np.array(ia_avg_probs), np.array(iax_avg_probs)
+
+    # classification rate statistics
+    ia_avg_rate, iax_avg_rate = np.mean(ia_rates), np.mean(iax_rates)
+    ia_rate_err, iax_rate_err = np.std(ia_rates), np.std(iax_rates)
+
+    ia_avg_avg, iax_avg_avg = np.mean(ia_avg_probs), np.mean(iax_avg_probs)
+    ia_avg_err, iax_avg_err = np.std(ia_avg_probs), np.std(iax_avg_probs)
+
+    print("\n-----FINAL MODEL RESULTS-----\n")
+    
+    print("Correct classification rate:")
+    print("SNIa:\t", f"{ia_avg_rate:.4f} ± {ia_rate_err:.4f}", "\nSNIax:\t", f"{iax_rate:.4f} ± {iax_rate_err:.4f}\n")
+
+    print("Average prediction probabilities:")
+    print("SNIa:\t", f"{ia_avg_avg:.4f} ± {ia_avg_err:.4f}", "\nSNIax:\t", f"{iax_avg_avg:.4f} ± {iax_avg_err:.4f}\n")

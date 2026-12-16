@@ -102,9 +102,6 @@ def peak_mag(ia_data, iax_data):
     ia_results.filter(cond=np.isfinite(ia_data["abs_mag"]))
     iax_results.filter(cond=np.isfinite(iax_data["abs_mag"]))
 
-    print(ia_results)
-    print(iax_results)
-
     # removing nan magnitude values
     return (ia_results.dropna(), iax_results.dropna())
 

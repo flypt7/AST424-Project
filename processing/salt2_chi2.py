@@ -11,6 +11,8 @@ the supernova's first changes in flux to its peak flux. Both are determined
 using SALT2 fitting through the sncosmo library.
 """
 
+import warnings
+
 from astropy.table import Table
 import pandas as pd
 import sncosmo
@@ -72,9 +74,10 @@ def salt2_params(ia_data, iax_data):
                 fill_table(ia_table, clean[sn][0])
 
                 # run fit
-                result, fitted_model = sncosmo.fit_lc(ia_table, model,
-                                            ['t0', 'x0', 'x1', 'c'], guess_z=False, minsnr=3, 
-                                            verbose=False, warn=False)
+                with warnings.catch_warnings(action="ignore"):
+                    result, fitted_model = sncosmo.fit_lc(ia_table, model,
+                                                ['t0', 'x0', 'x1', 'c'], guess_z=False, minsnr=3, 
+                                                verbose=False, warn=False)
 
                 flat_result = sncosmo.flatten_result(result)
 
