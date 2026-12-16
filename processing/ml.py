@@ -86,7 +86,6 @@ def process_match(ia_data, iax_data, join):
 
     labels = pd.concat([ia_crossmatches["obj_type"], iax_crossmatches["obj_type"]]).copy()
 
-    # NOTE: you can drop any extra columns unused for training here for quick tests
     ia_crossmatches = ia_crossmatches.drop(columns=["obj_type", "object_id"])
     iax_crossmatches = iax_crossmatches.drop(columns=["obj_type", "object_id"])
 
