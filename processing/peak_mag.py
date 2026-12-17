@@ -23,7 +23,7 @@ def peak_mag(ia_data, iax_data):
     SNIa and SNIax as a 2-tuple.
     """
     # making sure redshift is in the right range
-    print("\nType Ia redshift range:",
+    print("Type Ia redshift range:",
         ia_data["redshift"].min(),
         ia_data["redshift"].max())
 

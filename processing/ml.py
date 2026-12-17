@@ -73,16 +73,19 @@ def process_match(ia_data, iax_data, join):
     #print("Processing decline rate...")
     #ia_dr, iax_dr = decline_rate(ia_data, iax_data)
     #print(ia_dr.shape, iax_dr.shape)
-
-    print("Decline rates processed. Beginning peak magnitude calculation...")
+    #print("Decline rates processed.")
+    
+    print("Beginning peak magnitude calculation...")
     ia_pm, iax_pm = peak_mag(ia_data, iax_data)
     print(ia_pm.shape, iax_pm.shape)
-
-    print("Peak magnitudes calculated. Beginning SALT2 parameter fitting...")
+    print("Peak magnitudes calculated.\n")
+    
+    print("Beginning SALT2 parameter fitting...")
     ia_salt2, iax_salt2 = salt2_params(ia_data, iax_data) 
     print(ia_salt2.shape, iax_salt2.shape)
-
-    #print("SALT2 parameters fitted. Beginning second peak detection...")
+    print("SALT2 parameters fitted.\n")
+    
+    #print("Beginning second peak detection...")
     #ia_2pk, iax_2pk = second_peak(ia_data, iax_data)
     #print(ia_2pk.shape, iax_2pk.shape)
 
@@ -96,6 +99,8 @@ def process_match(ia_data, iax_data, join):
 
     ia_crossmatches = ia_crossmatches.drop(columns=["obj_type", "object_id"])
     iax_crossmatches = iax_crossmatches.drop(columns=["obj_type", "object_id"])
+
+    print("Crossmatching complete.\n")
 
     return ia_crossmatches, iax_crossmatches, labels
 
@@ -114,6 +119,36 @@ def detection_rate(data, label):
             correct += 1
 
     return correct / ct
+
+
+def write_results(file, rates, probs, train_cts, test_cts):
+    """
+    Helper to main function. Write ML classifier results to file.
+    """
+    file.write("ML Classifier Results\n-------------------------\n\n")
+
+    for i in range(len(rates[0])):
+        file.write(f"Run {i+1}\n\n")
+
+        file.write("Training data count:\n")
+        file.write(f"SNIa:\t{train_cts[i][0]} objects\nSNIax:\t{train_cts[i][1]} objects\n\n")
+
+        file.write("Testing data count:\n")
+        file.write(f"SNIa:\t{test_cts[i][0]} objects\nSNIax:\t{test_cts[i][1]} objects\n\n")
+
+        file.write("Correct classification rate:\n")
+        file.write(f"SNIa:\t{rates[0][i]:.4f}\nSNIax:\t{rates[1][i]:.4f}\n\n")
+        
+        file.write("Average prediction probabilities:\n")
+        file.write(f"SNIa:\t{probs[0][i]:.4f}\nSNIax:\t{probs[1][i]:.4f}\n\n")
+
+    file.write("\nAggregated results\n\n")
+    
+    file.write("Correct classification rate:\n")
+    file.write(f"SNIa:\t{np.mean(rates[0]):.4f} err {np.std(rates[0]):.4f}\nSNIax:\t{np.mean(rates[1]):.4f} err {np.std(rates[1]):.4f}\n\n")
+    
+    file.write("Average prediction probabilities:\n")
+    file.write(f"SNIa:\t{np.mean(probs[0]):.4f} err {np.std(probs[0]):.4f}\nSNIax:\t{np.mean(probs[1]):.4f} err {np.std(probs[1]):.4f}\n")
 
 
 def main(ia_path, iax_path, train_frac):
@@ -153,12 +188,16 @@ def main(ia_path, iax_path, train_frac):
     print("Training data count:")
     print("SNIa:\t", f"{ia_crossmatches.shape[0]} objects", "\nSNIax:\t", f"{iax_crossmatches.shape[0]} objects\n")
 
+    train_ct = (ia_crossmatches.shape[0], iax_crossmatches.shape[0])
+
     # create and train the sklearn model
     hgbc = HGBC().fit(train_data, labels)
     print(f"Model score: {hgbc.score(train_data, labels)}\n")
 
     print("Testing data count:")
     print("SNIa:\t", f"{test_ia_crossmatch.shape[0]} objects", "\nSNIax:\t", f"{test_iax_crossmatch.shape[0]} objects")
+
+    test_ct = (test_ia_crossmatch.shape[0], test_iax_crossmatch.shape[0])
 
     # classify test data
     ia_results = hgbc.predict(test_ia_crossmatch)
@@ -178,26 +217,31 @@ def main(ia_path, iax_path, train_frac):
     print("Average prediction probabilities:")
     print("SNIa:\t", f"{ia_avg_prob:.4f}", "\nSNIax:\t", f"{iax_avg_prob:.4f}\n")
 
-    return ia_rate, iax_rate, ia_avg_prob, iax_avg_prob
+    return ia_rate, iax_rate, ia_avg_prob, iax_avg_prob, train_ct, test_ct
 
 
 if __name__ == "__main__":
 
     # NOTE: change this according to however many classifier tests to run
-    num_tests = 5
+    num_tests = 1
 
     ia_rates, iax_rates, ia_avg_probs, iax_avg_probs = [], [], [], []
 
+    train_cts = []
+    test_cts = []
 
     for i in range(num_tests):
         print(f"------------------------\n         RUN {i+1}\n------------------------")
         
-        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob = main("data/Ia_z0.2_s0_4000.pkl", "data/Iax_z0.2_s0_4000.pkl", 0.8)
+        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob, train_ct, test_ct = main("data/Ia_z0.2_s0_1000.pkl", "data/Iax_z0.2_s0_1000.pkl", 0.8)
 
         ia_rates.append(ia_rate)
         iax_rates.append(iax_rate)
         ia_avg_probs.append(ia_avg_prob)
         iax_avg_probs.append(iax_avg_prob)
+
+        train_cts.append(train_ct)
+        test_cts.append(test_ct)
 
     print("------------------------\n  AGGREGATE STATISTICS\n------------------------")
 
@@ -230,3 +274,16 @@ if __name__ == "__main__":
     cmatrix_display.plot()
 
     plt.savefig(f"{ROOT}/output/ml/ml_results-{num_tests}run.png")
+
+    print(f"Confusion matrix saved to {ROOT}/output/ml/ml_results-{num_tests}run.png.\n" +
+          "Any data previously in the file was overwritten.")
+
+    # save results to text file
+    results_file = open(f"{ROOT}/output/ml/ml_results-{num_tests}run.txt", "w")
+    write_results(results_file, [ia_rates, iax_rates], [ia_avg_probs, iax_avg_probs],
+                  train_cts, test_cts)
+    results_file.close()
+
+    print(f"Text results saved to {ROOT}/output/ml/ml_results-{num_tests}run.txt.\n" +
+          "Any data previously in the file was overwritten.")
+

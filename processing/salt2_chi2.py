@@ -61,6 +61,7 @@ def salt2_params(ia_data, iax_data):
     chi2 = (ia_chi2, iax_chi2) = (dict(), dict())
 
     i = 0
+    j = 0
 
     for clean in cleans:
         for sn in clean:
@@ -83,6 +84,11 @@ def salt2_params(ia_data, iax_data):
 
                 if 0 < flat_result["chisq"] < 400 and flat_result["x0"] > 0:
                     chi2[i][sn] = [flat_result["chisq"], flat_result["c"], flat_result["x0"], flat_result["x1"], flat_result["x0_x0_cov"] ** 0.5, flat_result["c_c_cov"] ** 0.5]
+
+                if not j % 200:
+                    print(f"{j}/{len(cleans[0])+len(cleans[1])}")
+                
+                j += 1
 
         i += 1
 
