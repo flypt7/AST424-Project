@@ -49,7 +49,6 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import pickle as pkl
 from sklearn.metrics import ConfusionMatrixDisplay
-from sklearn.gaussian_process.kernels import RBF
 from sklearn.ensemble import HistGradientBoostingClassifier as HGBC
 
 from decline_rate import decline_rate
