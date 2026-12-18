@@ -1,6 +1,7 @@
 # SNIa or SNIax... what does photometry say? [AST424-Project]
 SNe-Iax Classification using Simulated Lightcurve Data from the PLAsTiCC Dataset.  
 AST424H1, Oct. 2026 - Dec. 2026, Adam Cruz, Luna Sarrazin, Yibo Zhang. 
+No AI was used in the drafting of this document.
 
 ## Preamble
 This project analyzes lightcurves from a variety of simulated Type Ia (SNIa) and Type Iax (SNIax) supernovae, and attempts to determine notable features which allow the distinction of both classes.
