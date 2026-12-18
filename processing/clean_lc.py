@@ -17,8 +17,6 @@ ROOT = os.path.dirname(os.path.abspath(inspect.getfile(inspect.currentframe())))
 sys.path.insert(0, ROOT)
 
 import numpy as np
-from scipy.stats import norm
-from scipy.optimize import curve_fit
 
 from filters import *
 

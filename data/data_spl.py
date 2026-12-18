@@ -21,7 +21,6 @@ sys.path.insert(0, ROOT)
 
 import lsdb
 import numpy as np
-import pickle as pkl
 
 from data_ops import save_data
 from processing.filters import *

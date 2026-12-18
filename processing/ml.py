@@ -12,14 +12,27 @@ object_id such that the model is trained exclusively on data points with
 all features not null. 
 
 The features are derived in separate files in the processing directory:
-- decline_rate.py           z-band quarter magnitude time
 - peak_mag.py               z-band peak magnitude
-- salt2_chi2.py             SNCOSMO chisq and SALT2 x0
-- second_peak.py            z-band spline second peak detection
+- salt2_chi2.py             SALT2 x0 (amplitude)
 
-Note that rise_time.py is unused because of lack of noticeable differences
-between SNIa and SNIax, and is left purely for legacy and personal testing
-purposes.
+Note that decline_rate.py and second_peak.py, and rise_time.py, are unused 
+because of very low sample throughput and lack of noticeable differences 
+between SNIa and SNIax respectively. They are left purely for legacy and 
+personal testing purposes.
+
+The location of the data set files to use should be specified as IA_PATH
+and IAX_PATH for SNIa and SNIax respectively. See data/data_spl.py for
+data set file generation.
+
+The number of classifier runs to perform can be changed by modifying the
+NUM_TESTS variable. The files to use for data set sampling can also be 
+changed by modifying the path in the main function call.
+
+After the classifier runs, the script generates average performance 
+statistics of the classifier, including correct classification rates and
+prediction probabilities, including standard errors. This data is then saved
+as a confusion matrix image and a .txt log at the specified SAVE_PATH with 
+the specified CMATRIX_FNAME and LOG_FNAME filenames respectively.
 """
 
 import os
@@ -43,6 +56,16 @@ from decline_rate import decline_rate
 from peak_mag import peak_mag
 from salt2_chi2 import salt2_params
 from second_peak import second_peak
+
+
+IA_PATH, IAX_PATH = "data/Ia_z0.2_s0_1000.pkl", "data/Iax_z0.2_s0_1000.pkl"
+
+NUM_TESTS       = 5                        # how many classifier test runs
+SAVE_PATH       = f"{ROOT}/output/ml"       # where to save classifier run results
+
+# saved file names (appended to path, don't include extension)
+CMATRIX_FNAME   = f"4k4k_cmatrix_{NUM_TESTS}run"
+LOG_FNAME       = f"4k4k_log_{NUM_TESTS}run"
 
 
 def load_samples(ia_path, iax_path):
@@ -222,18 +245,15 @@ def main(ia_path, iax_path, train_frac):
 
 if __name__ == "__main__":
 
-    # NOTE: change this according to however many classifier tests to run
-    num_tests = 1
-
     ia_rates, iax_rates, ia_avg_probs, iax_avg_probs = [], [], [], []
 
     train_cts = []
     test_cts = []
 
-    for i in range(num_tests):
+    for i in range(NUM_TESTS):
         print(f"------------------------\n         RUN {i+1}\n------------------------")
         
-        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob, train_ct, test_ct = main("data/Ia_z0.2_s0_1000.pkl", "data/Iax_z0.2_s0_1000.pkl", 0.8)
+        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob, train_ct, test_ct = main(IA_PATH, IAX_PATH, 0.8)
 
         ia_rates.append(ia_rate)
         iax_rates.append(iax_rate)
@@ -273,17 +293,17 @@ if __name__ == "__main__":
     cmatrix_display = ConfusionMatrixDisplay(confusion_matrix=cmatrix, display_labels=labels)
     cmatrix_display.plot()
 
-    plt.savefig(f"{ROOT}/output/ml/ml_results-{num_tests}run.png")
+    plt.savefig(f"{SAVE_PATH}/{CMATRIX_FNAME}.png")
 
-    print(f"Confusion matrix saved to {ROOT}/output/ml/ml_results-{num_tests}run.png.\n" +
+    print(f"Confusion matrix saved to {SAVE_PATH}/{CMATRIX_FNAME}.png.\n" +
           "Any data previously in the file was overwritten.")
 
     # save results to text file
-    results_file = open(f"{ROOT}/output/ml/ml_results-{num_tests}run.txt", "w")
+    results_file = open(f"{SAVE_PATH}/{LOG_FNAME}.txt", "w")
     write_results(results_file, [ia_rates, iax_rates], [ia_avg_probs, iax_avg_probs],
                   train_cts, test_cts)
     results_file.close()
 
-    print(f"Text results saved to {ROOT}/output/ml/ml_results-{num_tests}run.txt.\n" +
+    print(f"Text results saved to {SAVE_PATH}/{LOG_FNAME}.txt.\n" +
           "Any data previously in the file was overwritten.")
 

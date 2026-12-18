@@ -8,14 +8,14 @@ plotting as a Python notebook, converted manually to a Python
 script by Luna. 
 """
 
-import numpy as np
-import pandas as pd
 from astropy.cosmology import Planck18
+import numpy as np
 
 from filters import *
 
 # cosmological model for distance modulus
 COSMO = Planck18
+
 
 def peak_mag(ia_data, iax_data):
     """
