@@ -1,0 +1,103 @@
+ML Classifier Results
+-------------------------
+
+Run 1
+
+Training data count:
+SNIa:	410 objects
+SNIax:	96 objects
+
+Testing data count:
+SNIa:	330 objects
+SNIax:	138 objects
+
+Correct classification rate:
+SNIa:	0.8939
+SNIax:	0.5290
+
+Average prediction probabilities:
+SNIa:	0.8821
+SNIax:	0.4726
+
+Run 2
+
+Training data count:
+SNIa:	394 objects
+SNIax:	97 objects
+
+Testing data count:
+SNIa:	335 objects
+SNIax:	137 objects
+
+Correct classification rate:
+SNIa:	0.9164
+SNIax:	0.4891
+
+Average prediction probabilities:
+SNIa:	0.9305
+SNIax:	0.3754
+
+Run 3
+
+Training data count:
+SNIa:	392 objects
+SNIax:	96 objects
+
+Testing data count:
+SNIa:	330 objects
+SNIax:	135 objects
+
+Correct classification rate:
+SNIa:	0.8879
+SNIax:	0.4741
+
+Average prediction probabilities:
+SNIa:	0.8749
+SNIax:	0.4817
+
+Run 4
+
+Training data count:
+SNIa:	395 objects
+SNIax:	98 objects
+
+Testing data count:
+SNIa:	334 objects
+SNIax:	142 objects
+
+Correct classification rate:
+SNIa:	0.9012
+SNIax:	0.3732
+
+Average prediction probabilities:
+SNIa:	0.8911
+SNIax:	0.4007
+
+Run 5
+
+Training data count:
+SNIa:	387 objects
+SNIax:	98 objects
+
+Testing data count:
+SNIa:	332 objects
+SNIax:	137 objects
+
+Correct classification rate:
+SNIa:	0.8825
+SNIax:	0.4891
+
+Average prediction probabilities:
+SNIa:	0.8764
+SNIax:	0.5090
+
+
+Aggregated results
+
+Correct classification rate:
+SNIa:	0.8964 err 0.0118
+SNIax:	0.4709 err 0.0521
+
+Average prediction probabilities:
+SNIa:	0.8910 err 0.0205
+SNIax:	0.4479 err 0.0509

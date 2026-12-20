@@ -60,9 +60,10 @@ from second_peak import second_peak
 # CUSTOM RUN VARIABLES
 ##########
 
+# data .pkl file paths from the root directory of the repository
 IA_PATH, IAX_PATH = "data/Ia_z0.2_s0_2000.pkl", "data/Iax_z0.2_s0_2000.pkl"
 
-NUM_TESTS       = 5                        # how many classifier test runs
+NUM_TESTS       = 5                         # how many classifier test runs
 TRAIN_FRAC      = 0.8                       # fraction of sample data to use for training
 SAVE_PATH       = f"{ROOT}/output/ml"       # where to save classifier run results
 
