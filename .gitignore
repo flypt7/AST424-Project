@@ -1,0 +1,10 @@
+# cache + unused files
+/data/__pycache__
+/notebooks/__pycache__
+/output/.OLD
+/processing/__pycache__
+
+# large data files (>=6000 samples or full sets)
+/data/*FULL.pkl
+/data/*[6-9]000.pkl
+/data/*0000.pkl
