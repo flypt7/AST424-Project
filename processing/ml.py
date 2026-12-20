@@ -56,15 +56,19 @@ from peak_mag import peak_mag
 from salt2_chi2 import salt2_params
 from second_peak import second_peak
 
+##########
+# CUSTOM RUN VARIABLES
+##########
 
-IA_PATH, IAX_PATH = "data/Ia_z0.2_s0_1000.pkl", "data/Iax_z0.2_s0_1000.pkl"
+IA_PATH, IAX_PATH = "data/Ia_z0.2_s0_2000.pkl", "data/Iax_z0.2_s0_2000.pkl"
 
 NUM_TESTS       = 5                        # how many classifier test runs
+TRAIN_FRAC      = 0.8                       # fraction of sample data to use for training
 SAVE_PATH       = f"{ROOT}/output/ml"       # where to save classifier run results
 
 # saved file names (appended to path, don't include extension)
-CMATRIX_FNAME   = f"4k4k_cmatrix_{NUM_TESTS}run"
-LOG_FNAME       = f"4k4k_log_{NUM_TESTS}run"
+CMATRIX_FNAME   = f"cmatrix_{NUM_TESTS}run"
+LOG_FNAME       = f"log_{NUM_TESTS}run"
 
 
 def load_samples(ia_path, iax_path):
@@ -252,7 +256,7 @@ if __name__ == "__main__":
     for i in range(NUM_TESTS):
         print(f"------------------------\n         RUN {i+1}\n------------------------")
         
-        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob, train_ct, test_ct = main(IA_PATH, IAX_PATH, 0.8)
+        ia_rate, iax_rate, ia_avg_prob, iax_avg_prob, train_ct, test_ct = main(IA_PATH, IAX_PATH, TRAIN_FRAC)
 
         ia_rates.append(ia_rate)
         iax_rates.append(iax_rate)

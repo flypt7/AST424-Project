@@ -80,11 +80,11 @@ if __name__ == "__main__":
 
     import pickle as pkl
 
-    with open("data/Ia_z0.2_s0_4000.pkl", "rb") as f:
+    with open("../data/Ia_z0.2_s0_4000.pkl", "rb") as f:
         ia_data = pkl.load(f)
     print(f"SNe-Ia dataset loaded with 4000 samples.")
 
-    with open("data/Iax_z0.2_s0_4000.pkl", "rb") as f:
+    with open("../data/Iax_z0.2_s0_4000.pkl", "rb") as f:
         iax_data = pkl.load(f)
     print(f"SNe-Iax dataset loaded with 4000 samples.")
 
