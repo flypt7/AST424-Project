@@ -1,3 +1,12 @@
+"""
+AST424 PROJECT - DECLINE RATE ALGORITHMS
+
+This script contains all the methods to measure decline rate. 
+The entirety of this code was developed by Yibo in part with 
+ChatGPT as a Python notebook, converted manually to a Python 
+script by Luna. 
+"""
+
 ##########
 # IMPORTS + DATA
 ##########
