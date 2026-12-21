@@ -27,7 +27,8 @@ from clean_lc import clean_lc
 
 def fill_table(table, data):
     """
-    TODO: write this
+    Fill out astropy table from Pandas DataFrame. Helper for salt2_params, as sncosmo.fit_lc
+    requires data be supplied in an astropy table.
     """
     table["time"] = data["time"]
     table["band"] = f"lsst" + data["band"]
@@ -39,7 +40,8 @@ def fill_table(table, data):
 
 def rise_time(ia_data, iax_data):
     """
-    TODO: write this
+    Main function. Returns a tuple of dictionaries of object_id: [per-band rise time]
+    for SNIa and SNIax.
     """
     cleans = clean_lc(ia_data, iax_data)
 
@@ -71,8 +73,6 @@ def rise_time(ia_data, iax_data):
 
                 t0_t0_cov = flat_result["t0_t0_cov"]
 
-                # TODO: might want to split rise times per band instead of aggregating, especially since not all
-                #       SNe have the same bands given their data
                 peak_phases = np.array(peak_phases)
                 peak_avg = np.average(peak_phases)
                 peak_err = np.std(peak_phases)
